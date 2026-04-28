@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Узлы агентности · карта действия</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..800;1,8..60,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1424;
+  --paper:#0f1b2f;
+  --paper-2:#132340;
+  --paper-3:#172a4d;
+  --ink:#e6eef7;
+  --ink-2:#b8c7d8;
+  --muted:#7a8da3;
+  --muted-2:#4a5f7e;
+  --rule:#1a2842;
+  --rule-2:#25365a;
+  --grid:rgba(86,140,200,0.06);
+  --accent:#7ed0e8;
+  --accent-ink:#a8e4f4;
+  --accent-warm:#f5d97e;
+  --gold:#d4a54e;
+  --teal:#5ac8b8;
+  --indigo:#9fc4e8;
+  /* agency intensity */
+  --hot:#ff8866;
+  --warm:#f5b070;
+  --cool:#7ed0e8;
+  --cold:#5a7ca3;
+  --opp:#c4a8f0;       /* opportunity / ambivalent */
+  --dem:#5ac8b8;
+  --aut:#e8886a;
+  --hyb:#d4a54e;
+  --frz:#6b7a92;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--bg);color:var(--ink);font-family:"Source Serif 4",Georgia,serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{
+  background-image:
+    linear-gradient(var(--grid) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:48px 48px, 48px 48px;
+}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.sans{font-family:"Inter",system-ui,sans-serif}
+
+/* ── masthead ── */
+.masthead{border-bottom:1px solid var(--ink);padding:14px 32px 12px;display:flex;align-items:baseline;justify-content:space-between;gap:24px}
+.masthead .brand{font-family:"Inter",sans-serif;font-weight:700;font-size:11px;letter-spacing:0.18em;text-transform:uppercase}
+.masthead .brand em{color:var(--accent);font-style:normal}
+.masthead .meta{font-family:"Inter",sans-serif;font-size:10.5px;color:var(--muted);letter-spacing:0.06em;text-transform:uppercase}
+
+/* ── hero ── */
+.hero{max-width:1240px;margin:0 auto;padding:48px 32px 28px;text-align:center}
+.kicker{font-family:"Inter",sans-serif;font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:18px}
+h1.title{font-family:"Source Serif 4",Georgia,serif;font-weight:400;font-size:clamp(36px,5vw,58px);line-height:1.04;letter-spacing:-0.015em;margin-bottom:18px}
+h1.title em{font-style:italic;color:var(--accent-ink)}
+.dek{font-family:"Source Serif 4",serif;font-weight:300;font-size:19px;line-height:1.5;color:var(--ink-2);max-width:780px;margin:0 auto;text-wrap:balance}
+.byline{margin-top:22px;font-family:"Inter",sans-serif;font-size:11.5px;color:var(--muted);letter-spacing:0.04em}
+.byline span{color:var(--ink);font-weight:600}
+
+/* ── intensity legend ── */
+.legend-wrap{max-width:1240px;margin:30px auto 0;padding:0 32px}
+.legend{display:flex;gap:0;border:1px solid var(--rule-2);background:var(--paper)}
+.lg{flex:1;padding:10px 14px;border-left:1px solid var(--rule-2);position:relative}
+.lg:first-child{border-left:none}
+.lg .swatch{width:20px;height:6px;display:block;margin-bottom:6px}
+.lg .nm{font-family:"Inter",sans-serif;font-size:10.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink);font-weight:700}
+.lg .ds{font-family:"Inter",sans-serif;font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+
+/* ── timeline ── */
+.timeline-wrap{max-width:1240px;margin:42px auto 0;padding:0 32px;position:relative}
+.timeline-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px}
+.timeline-head h2{font-family:"Source Serif 4",serif;font-weight:500;font-size:24px;letter-spacing:-0.01em}
+.timeline-head h2 em{color:var(--accent);font-style:normal;font-weight:400}
+.timeline-head .axis-lbl{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--muted);letter-spacing:0.1em}
+
+.timeline-canvas{background:var(--paper);border:1px solid var(--rule);position:relative;overflow:hidden;
+  background-image:
+    linear-gradient(rgba(86,140,200,0.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(86,140,200,0.04) 1px,transparent 1px);
+  background-size:32px 32px}
+.tl-corner{position:absolute;width:14px;height:14px;border:1px solid var(--muted-2);pointer-events:none}
+.tl-corner.tl{top:6px;left:6px;border-right:none;border-bottom:none}
+.tl-corner.tr{top:6px;right:6px;border-left:none;border-bottom:none}
+.tl-corner.bl{bottom:6px;left:6px;border-right:none;border-top:none}
+.tl-corner.br{bottom:6px;right:6px;border-left:none;border-top:none}
+#tlSvg{display:block;width:100%;height:auto}
+
+.tl-stamp{position:absolute;bottom:8px;right:18px;font-family:"JetBrains Mono",monospace;font-size:9px;color:var(--muted-2);letter-spacing:0.2em;pointer-events:none}
+
+/* ── nodes (cards) ── */
+.nodes-wrap{max-width:1240px;margin:48px auto 0;padding:0 32px}
+.nodes-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px;border-bottom:1px solid var(--rule-2);padding-bottom:14px}
+.nodes-head h2{font-family:"Source Serif 4",serif;font-weight:500;font-size:24px;letter-spacing:-0.01em}
+.nodes-head h2 em{color:var(--accent);font-style:normal;font-weight:400}
+.nodes-head .ct{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--muted)}
+
+.node{background:var(--paper);border:1px solid var(--rule);border-left:4px solid var(--cold);padding:0;margin-bottom:18px;display:grid;grid-template-columns:160px 1fr;gap:0;position:relative}
+.node.hot{border-left-color:var(--hot)}
+.node.warm{border-left-color:var(--warm)}
+.node.cool{border-left-color:var(--cool)}
+.node.cold{border-left-color:var(--cold)}
+.node.opp{border-left-color:var(--opp)}
+
+.node .meta-col{padding:22px 18px 22px 22px;border-right:1px solid var(--rule);background:linear-gradient(180deg,var(--paper-2),var(--paper))}
+.node .num{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--muted);letter-spacing:0.16em;font-weight:700;margin-bottom:6px}
+.node .num em{color:var(--accent);font-style:normal}
+.node.hot .num em{color:var(--hot)}
+.node.warm .num em{color:var(--warm)}
+.node.opp .num em{color:var(--opp)}
+.node .phase{font-family:"Inter",sans-serif;font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:10px}
+.node .when{font-family:"Source Serif 4",serif;font-style:italic;font-size:14.5px;color:var(--ink);line-height:1.4}
+.node .intensity{margin-top:14px;padding-top:12px;border-top:1px dotted var(--rule-2)}
+.node .intensity .lbl{font-family:"Inter",sans-serif;font-size:9.5px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px}
+.node .intensity .bar{height:6px;background:var(--rule);position:relative;overflow:hidden}
+.node .intensity .fill{height:100%;background:var(--cold)}
+.node.hot .intensity .fill{background:var(--hot)}
+.node.warm .intensity .fill{background:var(--warm)}
+.node.cool .intensity .fill{background:var(--cool)}
+.node.opp .intensity .fill{background:var(--opp)}
+.node .intensity .v{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--muted-2);margin-top:4px;letter-spacing:0.04em}
+
+.node .body-col{padding:22px 26px}
+.node .head-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.node .ttl{font-family:"Source Serif 4",serif;font-size:24px;font-weight:500;letter-spacing:-0.01em;line-height:1.15}
+.node .ttl em{font-style:italic;color:var(--accent-ink)}
+.node.hot .ttl em{color:var(--hot)}
+.node.warm .ttl em{color:var(--warm)}
+.node.opp .ttl em{color:var(--opp)}
+.node .tag{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--muted);letter-spacing:0.06em;white-space:nowrap;text-transform:uppercase;font-weight:700;flex-shrink:0;padding-top:6px}
+
+.node .summary{font-family:"Source Serif 4",serif;font-size:15.5px;line-height:1.55;color:var(--ink-2);margin-bottom:14px;font-style:italic}
+.node .summary strong{font-style:normal;color:var(--ink);font-weight:600}
+
+.node .actions{margin-top:6px}
+.node .actions .ah{font-family:"Inter",sans-serif;font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.node .actions .ah::after{content:"";flex:1;height:1px;background:var(--rule)}
+.node .a-list{display:grid;grid-template-columns:1fr;gap:8px}
+.node .a-item{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:10px 12px;background:rgba(126,208,232,0.04);border:1px solid var(--rule);align-items:start}
+.node.hot .a-item{background:rgba(255,136,102,0.05)}
+.node.warm .a-item{background:rgba(245,176,112,0.04)}
+.node.opp .a-item{background:rgba(196,168,240,0.05)}
+.node .a-icn{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;color:var(--accent);letter-spacing:0.04em;padding-top:1px;min-width:30px}
+.node.hot .a-icn{color:var(--hot)}
+.node.warm .a-icn{color:var(--warm)}
+.node.opp .a-icn{color:var(--opp)}
+.node .a-txt{font-family:"Inter",sans-serif;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.node .a-txt strong{color:var(--ink);font-weight:600}
+
+.node .triggers{margin-top:14px;padding-top:14px;border-top:1px dotted var(--rule-2);display:flex;flex-wrap:wrap;gap:6px}
+.node .trig{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--muted);background:var(--paper-2);border:1px solid var(--rule);padding:4px 8px;letter-spacing:0.04em}
+.node .trig em{color:var(--accent-warm);font-style:normal;font-weight:600}
+
+.node .anchor{margin-top:14px;padding:10px 14px;background:var(--paper-2);border-left:2px solid var(--accent);font-family:"Source Serif 4",serif;font-size:13px;font-style:italic;color:var(--ink-2);line-height:1.5}
+.node.hot .anchor{border-left-color:var(--hot)}
+.node.warm .anchor{border-left-color:var(--warm)}
+.node.opp .anchor{border-left-color:var(--opp)}
+.node .anchor strong{font-style:normal;color:var(--ink);font-weight:600}
+
+/* ── synthesis ── */
+.synth-wrap{max-width:1240px;margin:64px auto 0;padding:0 32px}
+.synth{border-top:3px solid var(--ink);padding-top:30px}
+.synth h2{font-family:"Source Serif 4",serif;font-weight:500;font-size:26px;letter-spacing:-0.01em;margin-bottom:18px}
+.synth h2 em{font-style:italic;color:var(--accent-ink)}
+.synth-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:18px}
+.synth-col{background:var(--paper);border:1px solid var(--rule);padding:22px 26px}
+.synth-col h3{font-family:"Inter",sans-serif;font-size:11px;letter-spacing:0.18em;color:var(--muted);text-transform:uppercase;font-weight:700;margin-bottom:14px}
+.synth-col h3 em{color:var(--accent);font-style:normal}
+.synth-col p{font-family:"Source Serif 4",serif;font-size:14.5px;line-height:1.6;color:var(--ink-2);margin-bottom:10px}
+.synth-col p strong{color:var(--ink);font-weight:600}
+.synth-col ul{list-style:none;padding:0}
+.synth-col li{font-family:"Source Serif 4",serif;font-size:14px;line-height:1.55;color:var(--ink-2);padding-left:18px;position:relative;margin-bottom:8px}
+.synth-col li::before{content:"›";position:absolute;left:0;top:0;color:var(--accent);font-weight:700}
+.synth-col li strong{color:var(--ink);font-weight:600}
+
+.note{max-width:880px;margin:42px auto 0;padding:0 32px;font-family:"Source Serif 4",serif;font-size:14px;line-height:1.6;color:var(--ink-2);font-style:italic}
+.note strong{font-style:normal;color:var(--ink);font-weight:600}
+
+/* ── disclaimer ── */
+.disclaimer-wrap{max-width:1240px;margin:18px auto 0;padding:0 32px}
+.disclaimer{background:var(--paper-2);border:1px solid var(--rule-2);border-left:3px solid var(--muted-2);padding:18px 22px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start}
+.disclaimer .dlbl{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);font-weight:700;padding-top:2px;white-space:nowrap}
+.disclaimer .dtxt{font-family:"Source Serif 4",serif;font-size:13px;line-height:1.55;color:var(--ink-2);font-style:italic}
+.disclaimer .dtxt strong{font-style:normal;color:var(--ink);font-weight:600}
+@media (max-width:700px){
+  .disclaimer{grid-template-columns:1fr;gap:8px}
+}
+
+/* ── footer ── */
+.footer{border-top:3px solid var(--ink);margin-top:64px;padding:32px;text-align:center}
+.footer .brand{font-family:"Inter",sans-serif;font-size:11px;letter-spacing:0.2em;color:var(--muted);text-transform:uppercase}
+.footer .brand em{color:var(--accent);font-style:normal;font-weight:600}
+.footer .cit{font-family:"Source Serif 4",serif;font-size:13px;color:var(--muted);margin-top:8px;font-style:italic}
+
+@media (max-width:900px){
+  .node{grid-template-columns:1fr}
+  .node .meta-col{border-right:none;border-bottom:1px solid var(--rule)}
+  .synth-grid{grid-template-columns:1fr}
+  .legend{flex-direction:column}
+  .lg{border-left:none;border-top:1px solid var(--rule-2)}
+  .lg:first-child{border-top:none}
+}
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="brand">Рабочий материал · <em>ОДИ</em></div>
+  <div class="meta">Утро 28 апреля</div>
+</div>
+
+<section class="hero">
+  <h1 class="title">Где мы — наблюдатели,<br><em>и где мы — игроки</em></h1>
+  <p class="dek">Транзит — не одна точка, а последовательность развилок. На большинстве из них продемократические акторы имеют ограниченное влияние на структурные факторы. Но есть несколько узлов, в которых наше действие в конкретный момент способно сдвинуть исход. Эта карта — попытка их назвать и предположить, в каком направлении в каждом из них имеет смысл двигаться.</p>
+</section>
+
+<div class="disclaimer-wrap">
+  <div class="disclaimer">
+    <div class="dlbl">Дисклеймер</div>
+    <div class="dtxt">Экспериментальный анализ подготовлен <strong>Claude Opus 4.7</strong> под руководством Антона Родненкова на основе экспертных оценок, рабочих гипотез и рабочих материалов будущих исследований ЦНИ.</div>
+  </div>
+</div>
+
+<!-- intensity legend -->
+<div class="legend-wrap">
+  <div class="legend">
+    <div class="lg">
+      <span class="swatch" style="background:var(--hot)"></span>
+      <div class="nm">Узкое окно</div>
+      <div class="ds">Самый интенсивный момент — окно открывается ненадолго, исход сложно отыграть назад</div>
+    </div>
+    <div class="lg">
+      <span class="swatch" style="background:var(--warm)"></span>
+      <div class="nm">Высокая агентность</div>
+      <div class="ds">Действие имеет принципиальное значение, но эффект растянут во времени</div>
+    </div>
+    <div class="lg">
+      <span class="swatch" style="background:var(--cool)"></span>
+      <div class="nm">Подготовка</div>
+      <div class="ds">Работа в режиме «медленного времени» — создаёт ресурс для последующих узлов</div>
+    </div>
+    <div class="lg">
+      <span class="swatch" style="background:var(--opp)"></span>
+      <div class="nm">Двойственный узел</div>
+      <div class="ds">Может стать как риском, так и возможностью — в зависимости от того, кто и как с ним работает</div>
+    </div>
+  </div>
+</div>
+
+<!-- timeline -->
+<section class="timeline-wrap">
+  <div class="timeline-head">
+    <h2>Шкала <em>времени и интенсивности</em></h2>
+    <span class="axis-lbl">↓ сейчас · триггер · первые дни · консолидация · институциональное развёртывание →</span>
+  </div>
+  <div class="timeline-canvas">
+    <span class="tl-corner tl"></span><span class="tl-corner tr"></span>
+    <span class="tl-corner bl"></span><span class="tl-corner br"></span>
+    <svg id="tlSvg" viewBox="0 0 1180 360" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <linearGradient id="riverGrad" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0%" stop-color="#3a5580" stop-opacity="0.5"/>
+          <stop offset="35%" stop-color="#7ed0e8" stop-opacity="0.7"/>
+          <stop offset="55%" stop-color="#ff8866" stop-opacity="0.85"/>
+          <stop offset="75%" stop-color="#f5b070" stop-opacity="0.7"/>
+          <stop offset="100%" stop-color="#5a7ca3" stop-opacity="0.4"/>
+        </linearGradient>
+        <radialGradient id="hotGlow">
+          <stop offset="0%" stop-color="#ff8866" stop-opacity="0.4"/>
+          <stop offset="100%" stop-color="#ff8866" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="warmGlow">
+          <stop offset="0%" stop-color="#f5b070" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="#f5b070" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="coolGlow">
+          <stop offset="0%" stop-color="#7ed0e8" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#7ed0e8" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="oppGlow">
+          <stop offset="0%" stop-color="#c4a8f0" stop-opacity="0.32"/>
+          <stop offset="100%" stop-color="#c4a8f0" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <!-- horizontal time axis with phase labels -->
+      <line x1="60" y1="200" x2="1120" y2="200" stroke="#2c4068" stroke-width="1"/>
+
+      <!-- phase markers/ticks -->
+      <g font-family="JetBrains Mono, monospace" font-size="9.5" fill="#7a8da3" letter-spacing="2">
+        <line x1="60" y1="195" x2="60" y2="205" stroke="#3a5580"/>
+        <text x="60" y="225" text-anchor="middle">ФАЗА 0</text>
+        <text x="60" y="240" text-anchor="middle" fill="#4a5f7e">сейчас</text>
+
+        <line x1="280" y1="195" x2="280" y2="205" stroke="#3a5580"/>
+        <text x="280" y="225" text-anchor="middle">ФАЗА 1</text>
+        <text x="280" y="240" text-anchor="middle" fill="#4a5f7e">триггер</text>
+
+        <line x1="500" y1="195" x2="500" y2="205" stroke="#3a5580"/>
+        <text x="500" y="225" text-anchor="middle">ФАЗА 2</text>
+        <text x="500" y="240" text-anchor="middle" fill="#4a5f7e">первые дни</text>
+
+        <line x1="720" y1="195" x2="720" y2="205" stroke="#3a5580"/>
+        <text x="720" y="225" text-anchor="middle">ФАЗА 3</text>
+        <text x="720" y="240" text-anchor="middle" fill="#4a5f7e">недели</text>
+
+        <line x1="940" y1="195" x2="940" y2="205" stroke="#3a5580"/>
+        <text x="940" y="225" text-anchor="middle">ФАЗА 4</text>
+        <text x="940" y="240" text-anchor="middle" fill="#4a5f7e">месяцы</text>
+
+        <line x1="1120" y1="195" x2="1120" y2="205" stroke="#3a5580"/>
+        <text x="1120" y="225" text-anchor="end">ФАЗА 5</text>
+        <text x="1120" y="240" text-anchor="end" fill="#4a5f7e">годы</text>
+      </g>
+
+      <!-- intensity river -->
+      <path d="M 60 200
+               Q 170 150, 280 130
+               Q 390 110, 500 75
+               Q 610 105, 720 130
+               Q 830 165, 940 175
+               Q 1030 185, 1120 195
+               L 1120 200 L 60 200 Z"
+            fill="url(#riverGrad)" opacity="0.45"/>
+
+      <path d="M 60 200
+               Q 170 150, 280 130
+               Q 390 110, 500 75
+               Q 610 105, 720 130
+               Q 830 165, 940 175
+               Q 1030 185, 1120 195"
+            fill="none" stroke="#a8c4e0" stroke-width="1.2" stroke-dasharray="2,3" opacity="0.5"/>
+
+      <!-- node glows -->
+      <circle cx="170" cy="150" r="46" fill="url(#coolGlow)"/>
+      <circle cx="280" cy="130" r="50" fill="url(#warmGlow)"/>
+      <circle cx="500" cy="75"  r="62" fill="url(#hotGlow)"/>
+      <circle cx="610" cy="105" r="50" fill="url(#oppGlow)"/>
+      <circle cx="720" cy="130" r="48" fill="url(#warmGlow)"/>
+      <circle cx="940" cy="175" r="42" fill="url(#coolGlow)"/>
+
+      <!-- N1 — preparation -->
+      <g>
+        <circle cx="170" cy="150" r="11" fill="#0b1424" stroke="#7ed0e8" stroke-width="2.2"/>
+        <circle cx="170" cy="150" r="4" fill="#7ed0e8"/>
+        <text x="170" y="155" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#0b1424" text-anchor="middle">1</text>
+        <line x1="170" y1="139" x2="170" y2="60" stroke="#7ed0e8" stroke-width="0.8" stroke-dasharray="2,2" opacity="0.5"/>
+        <text x="170" y="50" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#a8e4f4" text-anchor="middle" letter-spacing="0.5">УЗЕЛ 1</text>
+        <text x="170" y="35" font-family="Source Serif 4, serif" font-size="13" font-style="italic" fill="#e6eef7" text-anchor="middle">Подготовка</text>
+        <text x="170" y="20" font-family="Inter, sans-serif" font-size="9.5" fill="#7a8da3" text-anchor="middle">каналы · пакет · инфраструктура</text>
+      </g>
+
+      <!-- N2 — trigger -->
+      <g>
+        <circle cx="280" cy="130" r="13" fill="#0b1424" stroke="#f5b070" stroke-width="2.5"/>
+        <circle cx="280" cy="130" r="5" fill="#f5b070"/>
+        <text x="280" y="135" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#0b1424" text-anchor="middle">2</text>
+        <line x1="280" y1="117" x2="280" y2="95" stroke="#f5b070" stroke-width="0.8" stroke-dasharray="2,2" opacity="0.6"/>
+        <text x="280" y="85" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#f5b070" text-anchor="middle" letter-spacing="0.5">УЗЕЛ 2</text>
+        <text x="280" y="70" font-family="Source Serif 4, serif" font-size="13" font-style="italic" fill="#e6eef7" text-anchor="middle">Триггер сработал</text>
+        <text x="280" y="55" font-family="Inter, sans-serif" font-size="9.5" fill="#7a8da3" text-anchor="middle">активация · нарративы · сигнал</text>
+      </g>
+
+      <!-- N3 — first days -->
+      <g>
+        <circle cx="500" cy="75" r="17" fill="#0b1424" stroke="#ff8866" stroke-width="3"/>
+        <circle cx="500" cy="75" r="7" fill="#ff8866"/>
+        <text x="500" y="80" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#0b1424" text-anchor="middle">3</text>
+        <text x="500" y="40" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#ff8866" text-anchor="middle" letter-spacing="0.6">УЗЕЛ 3 · ПИК</text>
+        <text x="500" y="22" font-family="Source Serif 4, serif" font-size="14" font-style="italic" fill="#e6eef7" text-anchor="middle">Первые дни · окно открыто</text>
+      </g>
+
+      <!-- N4 — soft liberalization (opportunity/risk) -->
+      <g>
+        <circle cx="610" cy="105" r="13" fill="#0b1424" stroke="#c4a8f0" stroke-width="2.5"/>
+        <circle cx="610" cy="105" r="5" fill="#c4a8f0"/>
+        <text x="610" y="110" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#0b1424" text-anchor="middle">4</text>
+        <text x="610" y="166" font-family="Inter, sans-serif" font-size="10.5" font-weight="700" fill="#c4a8f0" text-anchor="middle" letter-spacing="0.5">УЗЕЛ 4 · ДВОЙСТВЕННЫЙ</text>
+        <text x="610" y="180" font-family="Source Serif 4, serif" font-size="12" font-style="italic" fill="#e6eef7" text-anchor="middle">сценарий «мягкой либерализации»</text>
+      </g>
+
+      <!-- N5 — elite calculus -->
+      <g>
+        <circle cx="720" cy="130" r="13" fill="#0b1424" stroke="#f5b070" stroke-width="2.5"/>
+        <circle cx="720" cy="130" r="5" fill="#f5b070"/>
+        <text x="720" y="135" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#0b1424" text-anchor="middle">5</text>
+        <line x1="720" y1="117" x2="720" y2="100" stroke="#f5b070" stroke-width="0.8" stroke-dasharray="2,2" opacity="0.6"/>
+        <text x="720" y="85" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#f5b070" text-anchor="middle" letter-spacing="0.5">УЗЕЛ 5</text>
+        <text x="720" y="70" font-family="Source Serif 4, serif" font-size="13" font-style="italic" fill="#e6eef7" text-anchor="middle">Расчёт силовиков и элит</text>
+        <text x="720" y="55" font-family="Inter, sans-serif" font-size="9.5" fill="#7a8da3" text-anchor="middle">посредничество · гарантии · стимулы</text>
+      </g>
+
+      <!-- N6 — institutional -->
+      <g>
+        <circle cx="940" cy="175" r="11" fill="#0b1424" stroke="#7ed0e8" stroke-width="2.2"/>
+        <circle cx="940" cy="175" r="4" fill="#7ed0e8"/>
+        <text x="940" y="180" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#0b1424" text-anchor="middle">6</text>
+        <text x="940" y="160" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#a8e4f4" text-anchor="middle" letter-spacing="0.5">УЗЕЛ 6</text>
+        <text x="940" y="146" font-family="Source Serif 4, serif" font-size="13" font-style="italic" fill="#e6eef7" text-anchor="middle">Институциональное развёртывание</text>
+        <text x="940" y="132" font-family="Inter, sans-serif" font-size="9.5" fill="#7a8da3" text-anchor="middle">правила &gt; персоны</text>
+      </g>
+
+      <!-- "window closes" annotation -->
+      <line x1="855" y1="80" x2="855" y2="200" stroke="#4a5f7e" stroke-width="1" stroke-dasharray="3,3" opacity="0.7"/>
+      <text x="858" y="95" font-family="JetBrains Mono, monospace" font-size="9" fill="#4a5f7e" letter-spacing="0.5">↓ окно сужается</text>
+      <text x="858" y="108" font-family="JetBrains Mono, monospace" font-size="9" fill="#4a5f7e">↓ после консолидации</text>
+      <text x="858" y="121" font-family="JetBrains Mono, monospace" font-size="9" fill="#4a5f7e">↓ преемника</text>
+
+      <!-- exogenous trigger annotation -->
+      <text x="280" y="278" font-family="Inter, sans-serif" font-size="10" fill="#7a8da3" text-anchor="middle" font-style="italic">здоровье первого лица</text>
+      <text x="280" y="293" font-family="Inter, sans-serif" font-size="10" fill="#7a8da3" text-anchor="middle" font-style="italic">или сдвиг в РФ</text>
+      <text x="280" y="308" font-family="JetBrains Mono, monospace" font-size="9" fill="#4a5f7e" text-anchor="middle" letter-spacing="0.4">— экзогенный шок —</text>
+
+      <text x="60" y="278" font-family="Inter, sans-serif" font-size="10" fill="#7a8da3" font-style="italic">повседневная работа</text>
+      <text x="60" y="293" font-family="Inter, sans-serif" font-size="10" fill="#7a8da3" font-style="italic">«медленного времени»</text>
+
+      <text x="1120" y="278" font-family="Inter, sans-serif" font-size="10" fill="#7a8da3" text-anchor="end" font-style="italic">собственно транзит системы</text>
+      <text x="1120" y="293" font-family="Inter, sans-serif" font-size="10" fill="#7a8da3" text-anchor="end" font-style="italic">начинается здесь</text>
+
+      <!-- y-axis caption -->
+      <text x="36" y="115" font-family="JetBrains Mono, monospace" font-size="9" fill="#4a5f7e" letter-spacing="0.5" transform="rotate(-90 36 115)">↑ ИНТЕНСИВНОСТЬ АГЕНТНОСТИ</text>
+    </svg>
+    <span class="tl-stamp">AGENCY MAP · n=6</span>
+  </div>
+</section>
+
+<!-- nodes detailed -->
+<section class="nodes-wrap">
+  <div class="nodes-head">
+    <h2>Шесть узлов <em>агентности</em></h2>
+    <div class="ct">N=6 · направления для обсуждения</div>
+  </div>
+
+  <!-- N1 -->
+  <article class="node cool">
+    <div class="meta-col">
+      <div class="num">УЗЕЛ <em>№ 01</em></div>
+      <div class="phase">ФАЗА 0 · сейчас</div>
+      <div class="when">Горизонт: <strong>до триггера</strong>. Временной ресурс — годы, но он не неисчерпаем.</div>
+      <div class="intensity">
+        <div class="lbl">Тип агентности</div>
+        <div class="bar"><div class="fill" style="width:70%"></div></div>
+        <div class="v">подготовительная</div>
+      </div>
+    </div>
+    <div class="body-col">
+      <div class="head-row">
+        <h3 class="ttl">Создавать то, что <em>в момент кризиса уже не создашь</em></h3>
+        <span class="tag">PRE-TRIGGER</span>
+      </div>
+      <p class="summary">Этот узел легко недооценить, потому что он не выглядит как «момент» — нет кризиса, нет дедлайна. Но сравнительный опыт показывает закономерность: в большинстве договорных транзитов работающая инфраструктура (каналы, рамки, репутация посредника) была выстроена <strong>до того</strong>, как открылось окно. Создать её в момент шока — задача намного более сложная.</p>
+      <div class="actions">
+        <div class="ah">Возможные направления</div>
+        <div class="a-list">
+          <div class="a-item"><span class="a-icn">→ A</span><span class="a-txt"><strong>Каналы с внутренними акторами.</strong> Не публичные и не моральные — рабочие. Часть экспертов считает, что потенциальные «реформаторы» в системе существуют; если так, то контакт с ними — это работа, которая ведётся постепенно и заранее, а не в момент, когда выбор уже делается.</span></div>
+          <div class="a-item"><span class="a-icn">→ B</span><span class="a-txt"><strong>Адвокация «пакета для демократизации» в ЕС.</strong> Содержательная рамка — экономическая, безопасностная, институциональная — которую можно положить на стол. Без неё преемник по умолчанию ориентируется на Москву, поскольку альтернативы просто нет.</span></div>
+          <div class="a-item"><span class="a-icn">→ C</span><span class="a-txt"><strong>Сохранение инфраструктуры.</strong> Независимые медиа, техническая способность доходить до аудитории внутри страны, идентичность, язык, культурные институции. Их ослабление за годы до транзита трудно компенсировать в момент кризиса.</span></div>
+          <div class="a-item"><span class="a-icn">→ D</span><span class="a-txt"><strong>Технический план транзита, приемлемый для частей элиты.</strong> Не нормативный манифест, а рамка с гарантиями безопасности и экономическими стимулами. Документ, который можно показать как предложение, а не как ультиматум.</span></div>
+        </div>
+      </div>
+      <div class="anchor"><strong>Тезис.</strong> Субъектность в момент транзита — это не количество эмиграционных документов. Это, скорее, способность быть рабочим посредником между западными столицами и игроками внутри страны. Эта способность строится преимущественно здесь.</div>
+      <div class="triggers">
+        <span class="trig">эксперты: большинство — «управляемая передача»</span>
+        <span class="trig">риск отлучения дем-сил — заметная доля</span>
+        <span class="trig">«построить в кризис — труднее»</span>
+      </div>
+    </div>
+  </article>
+
+  <!-- N2 -->
+  <article class="node warm">
+    <div class="meta-col">
+      <div class="num">УЗЕЛ <em>№ 02</em></div>
+      <div class="phase">ФАЗА 1 · триггер</div>
+      <div class="when">Горизонт: <strong>часы–дни</strong> после шока. Дата неизвестна, но событие будет внезапным.</div>
+      <div class="intensity">
+        <div class="lbl">Тип агентности</div>
+        <div class="bar"><div class="fill" style="width:80%"></div></div>
+        <div class="v">высокая · реактивная</div>
+      </div>
+    </div>
+    <div class="body-col">
+      <div class="head-row">
+        <h3 class="ttl">Первая <em>интерпретация</em> формирует рамку</h3>
+        <span class="tag">TRIGGER</span>
+      </div>
+      <p class="summary">Если триггером становится здоровье первого лица, сдвиг в РФ или другой экзогенный шок — публичная картина события начинает складываться в первые часы и в значительной мере остаётся такой, какой она была сформирована на старте. Это не значит, что нужно говорить громче всех; но это значит, что молчание здесь — это тоже выбор, и обычно не в нашу пользу.</p>
+      <div class="actions">
+        <div class="ah">Возможные направления</div>
+        <div class="a-list">
+          <div class="a-item"><span class="a-icn">→ A</span><span class="a-txt"><strong>Заранее подготовленные нарративы.</strong> Не «реакция на событие», а активация набора фреймов: что это значит, для кого, что разумно требовать от ЕС, как говорить с белорусами внутри. Чем дольше пауза — тем меньше пространства для собственной рамки.</span></div>
+          <div class="a-item"><span class="a-icn">→ B</span><span class="a-txt"><strong>Сигнал западным столицам.</strong> Не запрос на встречу, а конкретное предложение: вот пакет, вот окно, вот первые шаги, которые имеет смысл рассмотреть. Здесь окупается то, что было сделано в узле 1 — или не окупается, если в узле 1 не было сделано ничего.</span></div>
+          <div class="a-item"><span class="a-icn">→ C</span><span class="a-txt"><strong>Открытый канал с внутренними.</strong> Те, с кем была построена связь, в этот момент делают свой первый выбор. Наше присутствие в их «списке контактов» определяет, есть ли мы в их калькуляции. Этот ресурс либо есть, либо нет — наработать его в моменте уже трудно.</span></div>
+          <div class="a-item"><span class="a-icn">→ D</span><span class="a-txt"><strong>Сдержанность в публичной риторике.</strong> Сравнительный опыт подсказывает, что революционная мова в первые часы скорее консолидирует силовиков вокруг режима, чем раскалывает их. Мова институциональной преемственности — наоборот.</span></div>
+        </div>
+      </div>
+      <div class="anchor"><strong>Тезис.</strong> Первые дни транзита будут короткими. Это, по преимуществу, время не для разработки стратегии, а для её развёртывания — стратегию имеет смысл иметь раньше.</div>
+      <div class="triggers">
+        <span class="trig">триггер: здоровье / РФ / др. экзогенный шок</span>
+        <span class="trig">«первые дни задают рамку»</span>
+      </div>
+    </div>
+  </article>
+
+  <!-- N3 -->
+  <article class="node hot">
+    <div class="meta-col">
+      <div class="num">УЗЕЛ <em>№ 03</em></div>
+      <div class="phase">ФАЗА 2 · первые дни</div>
+      <div class="when">Горизонт: <strong>несколько дней</strong>. Самый узкий и самый ценный отрезок времени.</div>
+      <div class="intensity">
+        <div class="lbl">Тип агентности</div>
+        <div class="bar"><div class="fill" style="width:100%"></div></div>
+        <div class="v">пик · окно открыто</div>
+      </div>
+    </div>
+    <div class="body-col">
+      <div class="head-row">
+        <h3 class="ttl">Развилка <em>типа транзита</em>: управляемая · хаос · фасад</h3>
+        <span class="tag">PEAK</span>
+      </div>
+      <p class="summary">Это, по сути, главный момент. Эксперты ожидают «управляемого» начала, но одновременно высоко оценивают вероятность потери контроля над процессом. В эти дни становится понятно, какой именно сценарий разворачивается — и каждый из трёх требует разного действия. Чтение ситуации здесь имеет очень высокую цену: ошибка не фатальна, но трудно исправляема.</p>
+      <div class="actions">
+        <div class="ah">Возможные направления · по сценариям</div>
+        <div class="a-list">
+          <div class="a-item"><span class="a-icn">→ A1</span><span class="a-txt"><strong>Если «управляемая» (Казахстан-19, Узбекистан-16):</strong> наша роль — посредничество. По умолчанию нас в этом сценарии исключат; но мы можем стать каналом между западным давлением и преемником. Пакет — как предложение, не как требование.</span></div>
+          <div class="a-item"><span class="a-icn">→ A2</span><span class="a-txt"><strong>Если «хаос» (Румыния-89):</strong> наша роль — заполнить нарративный вакуум, а не политический. Политический вакуум заполнит тот, кто внутри страны; задача — поместить происходящее в рамку демократизации, а не «нового гаранта».</span></div>
+          <div class="a-item"><span class="a-icn">→ A3</span><span class="a-txt"><strong>Если «ОДКБ» (Казахстан-22):</strong> окно узкое, но оно есть. Документирование, международная мобилизация, юридическая фиксация — чтобы цена такого сценария оставалась видимой для будущих переговоров.</span></div>
+          <div class="a-item"><span class="a-icn">→ B</span><span class="a-txt"><strong>Чтение сигналов.</strong> Кто появился на ТВ первым? Упоминается ли ВНС? Присутствует ли Россия в комментариях своих чиновников? Молчат ли силовые структуры или высказались? Эти сигналы в первые дни показывают, в каком сценарии мы оказались, и какой из планов A1–A3 имеет смысл активировать.</span></div>
+        </div>
+      </div>
+      <div class="anchor"><strong>Тезис.</strong> Здесь имеет значение многое из того, что было сделано в узле 1, и многое из того, что не было сделано. Импровизация работает плохо; работает заранее подготовленная рамка, в которую подставляются переменные.</div>
+      <div class="triggers">
+        <span class="trig">«управляемая» — модальный сценарий</span>
+        <span class="trig">«некиридованность» — высокая вероятность</span>
+        <span class="trig">«кто способен действовать первым»</span>
+      </div>
+    </div>
+  </article>
+
+  <!-- N4 — DOUBLE-EDGED -->
+  <article class="node opp">
+    <div class="meta-col">
+      <div class="num">УЗЕЛ <em>№ 04</em></div>
+      <div class="phase">ФАЗА 2-3 · параллельно</div>
+      <div class="when">Горизонт: не дни, а <strong>распознавание и работа</strong>. Может быть основным разворачивающимся сценарием.</div>
+      <div class="intensity">
+        <div class="lbl">Тип узла</div>
+        <div class="bar"><div class="fill" style="width:85%"></div></div>
+        <div class="v">двойственный · риск или возможность</div>
+      </div>
+    </div>
+    <div class="body-col">
+      <div class="head-row">
+        <h3 class="ttl">«Мягкая либерализация» — <em>двойственный сценарий</em></h3>
+        <span class="tag">DOUBLE-EDGED</span>
+      </div>
+      <p class="summary">Это сценарий, к которому стоит готовиться отдельно: косметические реформы, амнистии части политзаключённых, открытие отдельных медиа, потепление риторики — без структурных изменений. Его двойственность — в том, что его можно прочитать и как риск (демобилизация международного давления, консервация системы), и как <strong>возможность</strong> (расширение пространства для гражданской активности, восстановление инфраструктуры, постепенное накопление субъектности изнутри). Какой из этих прочтений окажется ближе к реальности — в значительной степени вопрос того, как с этим сценарием работают участники.</p>
+      <div class="actions">
+        <div class="ah">Возможные направления — работа с двойственностью</div>
+        <div class="a-list">
+          <div class="a-item"><span class="a-icn">→ A</span><span class="a-txt"><strong>Использовать пространство, которое открывается.</strong> Если возвращаются возможности для медиа, локальной инициативы, культурной работы — это ресурс, который не стоит игнорировать из-за того, что он «недостаточно радикален». Большинство устойчивых демократизаций начинались с накопления именно такого пространства.</span></div>
+          <div class="a-item"><span class="a-icn">→ B</span><span class="a-txt"><strong>Параллельно — заранее сформулированные критерии.</strong> Что отличает либерализацию от движения к демократизации: освобождение политзаключённых, доступ к выборам, ревизия конституции, институциональные гарантии. Эти критерии полезны как для нас (для самопроверки), так и для западных партнёров (для разговора об условиях).</span></div>
+          <div class="a-item"><span class="a-icn">→ C</span><span class="a-txt"><strong>Поддержать тех внутри, для кого либерализация — тоже инструмент.</strong> Среди людей в системе будут те, кто будет использовать «оттепель» для расширения собственной автономии. Это — потенциальные партнёры, не цель критики. Их работа в новой рамке может оказаться более результативной, чем эмиграционная.</span></div>
+          <div class="a-item"><span class="a-icn">→ D</span><span class="a-txt"><strong>Не торопиться с диагнозом.</strong> Разница между «оттепелью» и «движением к транзиту» становится видна не сразу. Ранний диагноз «это ловушка» лишает нас возможностей; ранний диагноз «это победа» лишает рычагов. Имеет смысл удерживать обе гипотезы и работать с обеими.</span></div>
+        </div>
+      </div>
+      <div class="anchor"><strong>Тезис.</strong> Это узел, в котором результат сильнее зависит от качества работы, чем от внешних факторов. Тот же сценарий «мягкой либерализации» в одних руках становится консервацией системы, в других — основой для её постепенной перестройки. Имеет смысл готовить инструменты для второй траектории, а не только защиту от первой.</div>
+      <div class="triggers">
+        <span class="trig">сценарий <em>o11</em> в дереве</span>
+        <span class="trig">аналог: 2008–2010 (микро-оттепели)</span>
+        <span class="trig">аналог: посткоммунистические постепенные открытия</span>
+      </div>
+    </div>
+  </article>
+
+  <!-- N5 -->
+  <article class="node warm">
+    <div class="meta-col">
+      <div class="num">УЗЕЛ <em>№ 05</em></div>
+      <div class="phase">ФАЗА 3 · недели</div>
+      <div class="when">Горизонт: <strong>несколько недель</strong>. Период, в котором преемник формирует коалицию.</div>
+      <div class="intensity">
+        <div class="lbl">Тип агентности</div>
+        <div class="bar"><div class="fill" style="width:75%"></div></div>
+        <div class="v">высокая · ограниченное окно</div>
+      </div>
+    </div>
+    <div class="body-col">
+      <div class="head-row">
+        <h3 class="ttl">Расчёт <em>силовиков и элит</em> — окно перенастройки</h3>
+        <span class="tag">ELITE CALCULUS</span>
+      </div>
+      <p class="summary">Большая часть элит, по экспертным оценкам, скорее «займёт позицию ожидания и присоединится к победителю». Это и сложность, и возможность. Если «победитель» — это рамка с пакетом ЕС в ней, элиты будут смотреть в её сторону. Если рамка пуста — в сторону Москвы или «гаранта порядка».</p>
+      <div class="actions">
+        <div class="ah">Возможные направления</div>
+        <div class="a-list">
+          <div class="a-item"><span class="a-icn">→ A</span><span class="a-txt"><strong>Стимулы и гарантии для конкретных групп.</strong> Не общие «свободы», а: силовикам — гарантии непреследования за действия до даты X (за исключением определённых категорий); бизнесу — сохранение активов при отказе от криминальных схем; чиновникам — карьерный путь в новой системе. Это техническая рамка договорного транзита, не отказ от принципов.</span></div>
+          <div class="a-item"><span class="a-icn">→ B</span><span class="a-txt"><strong>Каналы, которые активируются здесь.</strong> То, что строилось в узле 1, в узле 5 становится инструментом. Без таких каналов узел 5 для нас в значительной мере недоступен.</span></div>
+          <div class="a-item"><span class="a-icn">→ C</span><span class="a-txt"><strong>Не требовать чистки в первые недели.</strong> Сравнительный опыт показывает: требование полной чистки элиты в первый месяц с большой вероятностью приводит к её консолидации вокруг силового сценария. Чистка — вопрос институтов более позднего этапа, не риторики.</span></div>
+          <div class="a-item"><span class="a-icn">→ D</span><span class="a-txt"><strong>Диверсификация как аргумент.</strong> Элиты, у которых есть западные контакты и экономические связи, в конфигурации транзита сохраняют больше пространства для маневра. Это содержательный аргумент в их сторону: с нами — больше вариантов, чем без нас.</span></div>
+        </div>
+      </div>
+      <div class="anchor"><strong>Тезис.</strong> Здесь работает тот, кто предлагает узкому кругу людей конкретный набор сценариев их жизни после транзита. Моральная позиция — это для другого узла; этот — про расчёт.</div>
+      <div class="triggers">
+        <span class="trig">«элиты ожидают и присоединятся»</span>
+        <span class="trig">силовики: лояльность / раскол / нейтралитет</span>
+        <span class="trig">«реформаторы существуют» — большинство экспертов</span>
+      </div>
+    </div>
+  </article>
+
+  <!-- N6 -->
+  <article class="node cool">
+    <div class="meta-col">
+      <div class="num">УЗЕЛ <em>№ 06</em></div>
+      <div class="phase">ФАЗА 4–5 · месяцы–годы</div>
+      <div class="when">Горизонт: <strong>1–5 лет</strong>. Транзит системы (а не только власти).</div>
+      <div class="intensity">
+        <div class="lbl">Тип агентности</div>
+        <div class="bar"><div class="fill" style="width:60%"></div></div>
+        <div class="v">распределённая · содержательная</div>
+      </div>
+    </div>
+    <div class="body-col">
+      <div class="head-row">
+        <h3 class="ttl">Институты <em>надёжнее персональных договорённостей</em></h3>
+        <span class="tag">INSTITUTIONAL</span>
+      </div>
+      <p class="summary">В этой фазе агентность распределяется шире, но роль продемократических акторов меняется: уже не посредническая, а содержательная. Сравнительный опыт подсказывает, что лучшие результаты даёт не «победа одной стороны», а поиск общих интересов. Институты, прописанные в первые месяцы, переживают своих архитекторов; персональные договорённости — реже.</p>
+      <div class="actions">
+        <div class="ah">Возможные направления</div>
+        <div class="a-list">
+          <div class="a-item"><span class="a-icn">→ A</span><span class="a-txt"><strong>Конституционный процесс — вопрос техники.</strong> Кто пишет, на какой основе, с каким временным горизонтом, с какими гарантиями для меньшинств. Эталоном для процедурной части часто называют Польшу-89, но детали зависят от контекста.</span></div>
+          <div class="a-item"><span class="a-icn">→ B</span><span class="a-txt"><strong>Люстрация как институт, а не как кампания.</strong> Прозрачные критерии, независимый орган, доступ к архивам, объективный процесс. Политическая люстрация в первые месяцы исторически чаще становилась оружием, чем механизмом справедливости.</span></div>
+          <div class="a-item"><span class="a-icn">→ C</span><span class="a-txt"><strong>Диаспора как ресурс, не как политическая рамка.</strong> Сотни тысяч белорусов с навыками и капиталом — это значимый ресурс. Но восприятие «уехавшие возвращаются управлять» — заметный источник напряжения. Механизмы включения требуют отдельной проработки.</span></div>
+          <div class="a-item"><span class="a-icn">→ D</span><span class="a-txt"><strong>Региональная безопасность — общий интерес.</strong> Не объект торговли, а техническая рамка: низкая эскалация, ограниченное иностранное присутствие, рабочие каналы с соседями. Это, в значительной мере, общий интерес и элит, и общества.</span></div>
+        </div>
+      </div>
+      <div class="anchor"><strong>Тезис.</strong> Здесь мы — один из многих участников, не уникальный держатель агентности. Возможная ошибка фазы — продолжать вести себя как в фазе 2–3. Роль скорее институциональная, чем лидерская.</div>
+      <div class="triggers">
+        <span class="trig">«институты &gt; персональные договорённости»</span>
+        <span class="trig">«поиск общих интересов»</span>
+        <span class="trig">аналоги: PL-89 + KZ-22 (как контр-пример)</span>
+      </div>
+    </div>
+  </article>
+
+</section>
+
+<!-- synthesis -->
+<section class="synth-wrap">
+  <div class="synth">
+    <h2>Что это, возможно, означает <em>для самоопределения</em></h2>
+    <div class="synth-grid">
+      <div class="synth-col">
+        <h3>Несколько <em>наблюдений</em></h3>
+        <ul>
+          <li><strong>Агентность распределена неравномерно.</strong> Бо́льшую часть времени мы имеем ограниченное влияние на структурные факторы (здоровье первого лица, динамика в РФ, решения по линии ОДКБ). Но в нескольких конкретных узлах наше действие способно сдвинуть исход.</li>
+          <li><strong>Подготовительный узел и активные узлы связаны.</strong> Узлы 2, 3, 5 — это, по большей части, активация того, что было выстроено в узле 1. Если в узле 1 мало сделано, инструментов для узлов 2–5 будет немного.</li>
+          <li><strong>«Мягкая либерализация» — не однозначно угроза и не однозначно возможность.</strong> Это сценарий, в котором результат сильнее зависит от качества нашей работы, чем от внешней рамки. К нему стоит готовиться отдельно — и думать о том, как им воспользоваться, а не только как от него защищаться.</li>
+          <li><strong>Институциональная роль может быть продуктивнее лидерской.</strong> Многие эксперты не ожидают, что демократические силы возглавят процесс. Это не обязательно поражение — это переопределение функции: посредничество, рамка, гарантии, содержательное проектирование.</li>
+        </ul>
+      </div>
+      <div class="synth-col">
+        <h3>Три вопроса <em>для группы</em></h3>
+        <ul>
+          <li><strong>На каком узле или каких узлах группа строит свою позицию?</strong> Не «на всех» — это, как правило, способ не сделать ничего конкретного. Бо́льшая часть стратегических решений группы скорее всего должна быть привязана к 1–2 узлам.</li>
+          <li><strong>Какие конкретные люди должны быть в нашем «списке контактов» для выбранных узлов?</strong> Не категории («реформаторы», «элиты»), а имена и рабочие отношения. Канал — это человек, а не лозунг.</li>
+          <li><strong>Что мы делали бы завтра, если триггер сработал бы сегодня в 18:00?</strong> Если на этот вопрос нет конкретного ответа на первые несколько дней — это сигнал, что мы пока скорее наблюдатели в узле 3, а не игроки. Это диагноз, а не приговор: его можно изменить работой в узле 1.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<p class="note"><strong>Метарамка.</strong> Карта построена как инструмент самоопределения для доклада группы по теме «анализ ситуации демократических сил страны. Наследие 2020 года. Цели на ближайшую и среднесрочную перспективу». Деление на «узлы агентности» — это попытка положить методологический вопрос «чем мы здесь, собственно, управляем?» на основу из сравнительного опыта транзитов. Карта не заменяет работы в группах — она ставит вопрос, на который группа отвечает сама: <em>какие из этих узлов являются нашими</em>, а на каких мы — наблюдатели.</p>
+
+<footer class="footer">
+  <div class="brand">Рабочий материал <em>·</em> ОДИ 2026</div>
+  <div class="cit">К теме дня 28 апреля · версия для обсуждения</div>
+</footer>
+
+</body>
+</html>
